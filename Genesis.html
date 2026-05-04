@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Salix Chatbot</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #008000 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .chatbot-container {
+            width: 100%;
+            max-width: 500px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 600px;
+        }
+
+        .chatbot-header {
+            background: linear-gradient(135deg, greenyellow 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .chatbot-header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .chatbot-header p {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: #f9f9f9;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .user-message {
+            text-align: right;
+        }
+
+        .user-message .msg-text {
+            background: #667eea;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 15px;
+            display: inline-block;
+            max-width: 80%;
+            word-wrap: break-word;
+        }
+
+        .bot-message .msg-text {
+            background: #e0e0e0;
+            color: #333;
+            padding: 10px 15px;
+            border-radius: 15px;
+            display: inline-block;
+            max-width: 80%;
+            word-wrap: break-word;
+        }
+
+        .input-area {
+            padding: 15px;
+            background: white;
+            border-top: 1px solid #ddd;
+            display: flex;
+            gap: 10px;
+        }
+
+        #userInput {
+            flex: 1;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 25px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        #userInput:focus {
+            border-color: #667eea;
+        }
+
+        #sendBtn {
+            background: #667eea;
+            color: greenyellow;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+
+        #sendBtn:hover {
+            background: #764ba2;
+        }
+
+        #sendBtn:active {
+            transform: scale(0.95);
+        }
+    </style>
+</head>
+<body>
+    <div class="chatbot-container">
+        <div class="chatbot-header">
+            <h1>Salix Chatbot</h1>
+            <p>Ask me anything!</p>
+        </div>
+        <div class="chat-messages" id="chatMessages">
+            <div class="message bot-message">
+                <div class="msg-text">Hello! I'm Suli from Salix. How can I assist you today!</div>
+            </div>
+        </div>
+        <div class="input-area">
+            <input type="text" id="userInput" placeholder="Type your message...">
+            <button id="sendBtn">Send</button>
+        </div>
+    </div>
+
+    <script>
+        const randomResponses = [
+            "That's interesting! I hadn't thought of that before.",
+            "I totally agree with you!",
+            "Hmm, tell me more about that.",
+            "That's a great point! 🎯",
+            "You know, I've never heard it put that way before.",
+            "I'm not sure about that, but it sounds cool!",
+            "That makes sense to me!",
+            "Wow, that's really insightful!",
+            "I never would have guessed!",
+            "That's absolutely brilliant! 💡",
+            "I see what you mean!",
+            "That's a fresh perspective!",
+            "Couldn't have said it better myself!",
+            "You're speaking my language!",
+            "That's food for thought! 🤔",
+            "I like the way you think!",
+            "That's clever, very clever indeed.",
+            "Who would have thought?",
+            "You just blew my mind!",
+            "I'm impressed by your insight!",
+            "That's definitely worth considering.",
+            "You've got a good point there!",
+            "I love the energy you bring!",
+            "That's one way to look at it!",
+            "Fascinating! Keep going!",
+            "You're on to something big here!",
+            "That's the spirit!",
+            "Now that's what I call thinking outside the box!",
+            "I couldn't agree more!",
+            "That's music to my ears!",
+            "Absolutely, I'm with you on that!",
+            "That deserves a standing ovation!",
+            "You've got this figured out!",
+            "That's the best thing I've heard all day!",
+            "I'm taking notes on this!",
+            "That's gold! Pure gold!",
+            "You're a genius!",
+            "I never thought about it that way!",
+            "That's really eye-opening!",
+            "You deserve a medal for that insight!"
+        ];
+
+        const userInput = document.getElementById('userInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const chatMessages = document.getElementById('chatMessages');
+
+        function getRandomResponse() {
+            return randomResponses[Math.floor(Math.random() * randomResponses.length)];
+        }
+
+        function addMessage(text, isUser) {
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('message');
+            
+            if (isUser) {
+                messageDiv.classList.add('user-message');
+            } else {
+                messageDiv.classList.add('bot-message');
+            }
+
+            const msgText = document.createElement('div');
+            msgText.classList.add('msg-text');
+            msgText.textContent = text;
+
+            messageDiv.appendChild(msgText);
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function handleSendMessage() {
+            const message = userInput.value.trim();
+            
+            if (message) {
+                addMessage(message, true);
+                userInput.value = '';
+
+                // Simulate bot typing delay
+                setTimeout(() => {
+                    const randomResponse = getRandomResponse();
+                    addMessage(randomResponse, false);
+                }, 500);
+            }
+        }
+
+        sendBtn.addEventListener('click', handleSendMessage);
+        userInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                handleSendMessage();
+            }
+        });
+    </script>
+</body>
+</html>
+    
